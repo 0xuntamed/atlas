@@ -126,6 +126,13 @@ input[type="date"].field::-webkit-calendar-picker-indicator {
   background-clip: content-box;
 }
 
+/* The landing is one fixed, full-viewport sheet: the page never scrolls. */
+html:has([data-landing]),
+html:has([data-landing]) body {
+  height: 100%;
+  overflow: hidden;
+}
+
 /* The loading compass: a slow, honest sweep — not a spinner. */
 @keyframes compass-sweep {
   from {

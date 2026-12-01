@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 
 /**
@@ -8,6 +9,8 @@ import { motion } from "framer-motion";
  * arrived somewhere", not decoration.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
+  // The landing choreographs its own entrance; fading it twice looks like a flash.
+  if (usePathname() === "/") return <>{children}</>;
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}

@@ -27,7 +27,7 @@ export function SiteHeader() {
   return (
     <header
       className={clsx(
-        "relative z-20 border-b",
+        "relative z-20 border-b transition-colors duration-300",
         onChart
           ? "border-graticule/20 bg-chart text-parchment"
           : "border-brass/50 bg-parchment/85 text-ink backdrop-blur-[2px]",

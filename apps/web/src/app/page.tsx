@@ -31,6 +31,17 @@ import type { StateMap } from "@/lib/geo";
 
 const WorldGlobe = dynamic(() => import("@/components/globe/world-globe"), {
   ssr: false,
+  loading: () => (
+    <div
+      role="status"
+      className="grid h-full w-full place-items-center font-mono text-[0.68rem] uppercase tracking-[0.3em] text-parchment/50"
+    >
+      <span className="flex items-center gap-3">
+        <span className="h-5 w-5 animate-spin rounded-full border border-[#d8b25a]/70 border-t-transparent" />
+        Charting the globe…
+      </span>
+    </div>
+  ),
 });
 
 // A sample of colored states so the globe demonstrates the real mechanism
@@ -71,7 +82,8 @@ export default function HomePage() {
   return (
     <div
       data-impeccable-seed="59422312"
-      className={`${display.variable} ${mono.variable} relative left-1/2 right-1/2 -mx-[50vw] -mt-10 w-screen overflow-hidden bg-[#081521] text-parchment`}
+      data-landing
+      className={`${display.variable} ${mono.variable} fixed inset-0 z-10 overflow-hidden bg-[#081521] text-parchment`}
     >
       {/* atmospheric wash */}
       <div
@@ -83,7 +95,7 @@ export default function HomePage() {
       />
       <SeaChart />
 
-      <section className="relative mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl grid-cols-1 items-center gap-8 px-6 py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-4 lg:px-10">
+      <section className="relative mx-auto grid h-full max-w-7xl grid-cols-1 grid-rows-[minmax(0,1fr)_auto] items-center gap-4 px-6 pb-12 pt-20 lg:grid-cols-[1.05fr_1fr] lg:grid-rows-1 lg:gap-4 lg:px-10 lg:pb-10">
         {/* Left: wordmark cartouche + action */}
         <div className="order-2 lg:order-1">
           <motion.h1
@@ -197,7 +209,7 @@ export default function HomePage() {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.3, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="order-1 h-[46vh] w-full sm:h-[56vh] lg:order-2 lg:h-[82vh]"
+          className="order-1 h-full min-h-0 w-full lg:order-2"
         >
           <WorldGlobe states={SAMPLE_STATES} />
         </motion.div>

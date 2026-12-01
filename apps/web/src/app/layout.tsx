@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/components/auth";
 import { SiteHeader } from "@/components/app-shell/site-header";
+import { NavProgress } from "@/components/app-shell/nav-progress";
 import { SiteFooter } from "@/components/app-shell/site-footer";
 import { display, mono } from "@/lib/fonts";
 import { Providers } from "./providers";
@@ -48,6 +49,7 @@ export default function RootLayout({
       <html lang="en" className={`${display.variable} ${mono.variable}`}>
         <body className="flex min-h-full flex-col">
           <Providers>
+            <NavProgress />
             <SiteHeader />
             <main
               data-impeccable-seed="59422312-interior"
