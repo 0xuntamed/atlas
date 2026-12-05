@@ -6,6 +6,7 @@ import { LOG_PASS, type LogStateDTO } from "@atlas/types";
 import { PassportStamp } from "@/components/passport-stamp";
 import { Button } from "@/components/ui/primitives";
 import { shareText } from "@/lib/log-store";
+import { useSignedIn } from "@/lib/use-signed-in";
 
 function untilText(nextAt: string, now: number): string | null {
   const ms = new Date(nextAt).getTime() - now;
@@ -30,6 +31,7 @@ export function LogResult({
 }) {
   const solved = state.status === "solved";
   const answer = state.answer!;
+  const { ready, signedIn } = useSignedIn();
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
   const [origin, setOrigin] = useState("");
@@ -94,6 +96,19 @@ export function LogResult({
           )}
         </div>
       </div>
+
+      {solved && ready && !signedIn && (
+        <p className="border-l-2 border-brass pl-3 text-sm text-ink/75">
+          This stamp is saved on this device only.{" "}
+          <Link
+            href="/sign-in?redirect_url=%2Flog"
+            className="font-medium text-brass-ink underline decoration-brass/50 underline-offset-2"
+          >
+            Sign in to keep it
+          </Link>{" "}
+          on your passport, wherever you play.
+        </p>
+      )}
 
       <div>
         <pre className="whitespace-pre-wrap break-words bg-ink/[0.05] px-4 py-3 font-mono text-[0.72rem] leading-relaxed text-ink/85">

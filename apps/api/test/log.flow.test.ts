@@ -14,6 +14,8 @@ import { coinClue, COUNTRY_BY_CODE, formatArea } from "../src/modules/log/log.cl
  */
 
 let app: FastifyInstance;
+const USER_A = `test_log_a_${Date.now()}`;
+const USER_B = `test_log_b_${Date.now()}`;
 const today = puzzleNoFor();
 const answer = answerFor(today);
 const wrong = LOG_POOL.filter((c) => c !== answer);
@@ -24,6 +26,7 @@ before(async () => {
 });
 
 after(async () => {
+  await prisma.user.deleteMany({ where: { clerkId: { in: [USER_A, USER_B] } } });
   await app.close();
   await prisma.$disconnect();
 });
@@ -107,4 +110,57 @@ test("clue text: area rounding and the blanked currency", () => {
   assert.equal(formatArea(41_543), "about 42,000 km²");
   assert.equal(coinClue(COUNTRY_BY_CODE.get("PE")!), "___ sol");
   assert.equal(coinClue(COUNTRY_BY_CODE.get("US")!), "___ dollar");
+});
+
+const keep = (user: string, body: unknown) =>
+  app.inject({
+    method: "POST",
+    url: "/api/log/results",
+    headers: { "x-mock-user": user },
+    payload: body as object,
+  });
+
+test("finished puzzles are kept on the account, scored by the server", async () => {
+  const yesterday = today - 1;
+  const res = await keep(USER_A, {
+    results: [
+      { no: today, guesses: [wrong[0], answer] }, // solved in 2
+      { no: yesterday, guesses: wrong.filter((c) => c !== answerFor(yesterday)).slice(0, 6) }, // failed
+      { no: today + 3, guesses: [answerFor(today + 3)] }, // future: skipped
+    ],
+  });
+  assert.equal(res.statusCode, 200);
+  const kept = res.json().data as {
+    no: number; code: string; solved: boolean; cluesUsed: number; date: string;
+  }[];
+  assert.deepEqual(kept.map((r) => r.no), [yesterday, today].filter((n) => n >= 1));
+  const t = kept.find((r) => r.no === today)!;
+  assert.equal(t.code, answer);
+  assert.equal(t.solved, true);
+  assert.equal(t.cluesUsed, 2);
+  if (yesterday >= 1) {
+    assert.equal(kept.find((r) => r.no === yesterday)!.solved, false);
+  }
+});
+
+test("a result can't be rewritten or invented", async () => {
+  // Same puzzle again with a better score: the first result stands.
+  await keep(USER_A, { results: [{ no: today, guesses: [answer] }] });
+  // An unfinished puzzle isn't kept.
+  const res = await keep(USER_A, { results: [{ no: today - 2, guesses: [wrong[5]!] }] });
+  const kept = res.json().data as { no: number; cluesUsed: number }[];
+  assert.equal(kept.find((r) => r.no === today)!.cluesUsed, 2);
+  assert.ok(!kept.some((r) => r.no === today - 2));
+  // Garbage guesses are refused outright.
+  assert.equal((await keep(USER_A, { results: [{ no: today, guesses: ["ZZ"] }] })).statusCode, 400);
+});
+
+test("results belong to one account", async () => {
+  const res = await app.inject({
+    method: "GET",
+    url: "/api/log/results",
+    headers: { "x-mock-user": USER_B },
+  });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.json().data, []);
 });

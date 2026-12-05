@@ -6,10 +6,46 @@ import clsx from "clsx";
 import { ClerkProvider, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { isMockAuth } from "@/lib/auth-mode";
 
+/**
+ * Clerk's screens dressed as journal pages: ink on parchment, a brass focus,
+ * square corners, the app's own fonts.
+ */
+const APPEARANCE = {
+  variables: {
+    colorPrimary: "#12100e",
+    colorText: "#12100e",
+    colorTextSecondary: "rgba(18,16,14,0.7)",
+    colorBackground: "#fbf9f4",
+    colorInputBackground: "#ffffff",
+    colorInputText: "#12100e",
+    colorDanger: "#9b2c2c",
+    borderRadius: "2px",
+    fontFamily: "var(--font-sans), system-ui, sans-serif",
+  },
+  elements: {
+    card: "shadow-none border border-ink/15",
+    headerTitle: "font-display tracking-[0.025em]",
+    formButtonPrimary: "font-mono uppercase tracking-label text-[0.68rem]",
+    footerActionLink: "text-brass-ink hover:text-brass-ink",
+  },
+};
+
 /** Wraps the app in ClerkProvider, or nothing when running in mock mode. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   if (isMockAuth) return <>{children}</>;
-  return <ClerkProvider>{children}</ClerkProvider>;
+  return (
+    <ClerkProvider
+      appearance={APPEARANCE}
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
+      // With no ?redirect_url, land where carried-over stamps show.
+      signInFallbackRedirectUrl="/passport"
+      signUpFallbackRedirectUrl="/passport"
+      afterSignOutUrl="/"
+    >
+      {children}
+    </ClerkProvider>
+  );
 }
 
 /**
@@ -43,7 +79,7 @@ export function HeaderAuth({ onChart = false }: { onChart?: boolean }) {
   return (
     <>
       <SignedIn>
-        <UserButton afterSignOutUrl="/" />
+        <UserButton />
       </SignedIn>
       <SignedOut>
         <Link

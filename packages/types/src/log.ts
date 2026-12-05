@@ -38,6 +38,32 @@ export const logPlaySchema = z.object({
 });
 export type LogPlayInput = z.input<typeof logPlaySchema>;
 
+/**
+ * Finished puzzles to keep on the signed-in account. Each carries its guesses,
+ * not its outcome: the server replays them, so a result can't be made up.
+ */
+export const logImportSchema = z.object({
+  results: z
+    .array(
+      z.object({
+        no: z.number().int().positive(),
+        guesses: z.array(guessSchema).min(1).max(LOG_MAX_CLUES),
+      }),
+    )
+    .max(500),
+});
+export type LogImportInput = z.input<typeof logImportSchema>;
+
+/** One finished puzzle on an account: the source of "Charted" stamps. */
+export interface LogResultDTO {
+  no: number;
+  date: string;
+  code: string;
+  name: string;
+  solved: boolean;
+  cluesUsed: number;
+}
+
 export type LogStatus = "playing" | "solved" | "failed";
 
 export interface LogClueDTO {

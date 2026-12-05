@@ -43,6 +43,7 @@ model User {
   trips            Trip[]
   savedPlaces      SavedPlace[]
   visitedCountries VisitedCountry[]
+  logResults       LogResult[]
 }
 
 model Trip {
@@ -138,5 +139,23 @@ model VisitedCountry {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, countryCode])
+  @@index([userId])
+}
+
+// A finished puzzle from the Log, kept on the account. The outcome is computed
+// by replaying the player's guesses on the server, never taken from the client.
+model LogResult {
+  id          String   @id @default(cuid())
+  userId      String
+  no          Int // puzzle number: No. 1 is 2026-12-01 (UTC)
+  countryCode String
+  solved      Boolean
+  cluesUsed   Int
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // One result per puzzle per player; the first one recorded stands.
+  @@unique([userId, no])
   @@index([userId])
 }

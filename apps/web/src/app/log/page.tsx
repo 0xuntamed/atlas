@@ -8,8 +8,8 @@ import { Button, Note, PageHeader, Plate } from "@/components/ui/primitives";
 import { ClueLedger } from "@/components/log/clue-ledger";
 import { GuessField } from "@/components/log/guess-field";
 import { LogResult } from "@/components/log/log-result";
-import { useLogCountries, useLogGame } from "@/lib/log-hooks";
-import { logHistory, streakFor } from "@/lib/log-store";
+import { useLogCountries, useLogGame, useLogRecords } from "@/lib/log-hooks";
+import { streakFor } from "@/lib/log-store";
 
 const LogGlobe = dynamic(() => import("@/components/globe/log-globe"), {
   ssr: false,
@@ -39,15 +39,16 @@ function formatDate(date: string) {
 export default function LogPage() {
   const { state, error, pending, guess, pass, retry } = useLogGame();
   const { data: countries } = useLogCountries();
+  const { records, refresh } = useLogRecords();
   const [pick, setPick] = useState<string | null>(null);
-  const [streak, setStreak] = useState(0);
 
   const playing = state?.status === "playing";
 
-  // History lives on this device; read it after each finished puzzle.
+  // A finished puzzle lands in the device history: re-read it.
   useEffect(() => {
-    if (state) setStreak(streakFor(logHistory(), state.no));
-  }, [state]);
+    if (state && state.status !== "playing") refresh();
+  }, [state, refresh]);
+  const streak = state ? streakFor(records, state.no) : 0;
 
   const missed = useMemo(
     () =>

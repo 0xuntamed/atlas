@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { usePassport } from "@/lib/discovery-hooks";
-import { logHistory, type LogRecord } from "@/lib/log-store";
+import Link from "next/link";
+import { useLogRecords } from "@/lib/log-hooks";
+import { useSignedIn } from "@/lib/use-signed-in";
 import { PassportStamp } from "@/components/passport-stamp";
 import {
   ButtonLink,
@@ -16,11 +17,11 @@ import {
 export default function PassportPage() {
   const { data: stamps, isLoading } = usePassport();
 
-  // Countries charted in the Log are kept on this device until sign-in.
-  const [charted, setCharted] = useState<LogRecord[]>([]);
-  useEffect(() => {
-    setCharted(logHistory().filter((h) => h.status === "solved"));
-  }, []);
+  // Countries charted in the Log: the account's, plus any not yet synced.
+  const { records } = useLogRecords();
+  const { ready, signedIn } = useSignedIn();
+  const charted = records.filter((r) => r.status === "solved");
+  const unkept = charted.filter((r) => !r.synced).length;
 
   const first = stamps?.length
     ? stamps
@@ -96,7 +97,18 @@ export default function PassportPage() {
               ))}
             </div>
           </Plate>
-          <Note>Kept on this device for now. Signing in will carry them into your passport.</Note>
+          {ready && !signedIn && unkept > 0 && (
+            <Note>
+              Kept on this device only.{" "}
+              <Link
+                href="/sign-in?redirect_url=%2Fpassport"
+                className="font-medium text-brass-ink underline decoration-brass/50 underline-offset-2"
+              >
+                Sign in
+              </Link>{" "}
+              to keep {unkept === 1 ? "it" : "them"} on your account.
+            </Note>
+          )}
         </Section>
       )}
     </section>

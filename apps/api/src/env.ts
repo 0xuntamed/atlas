@@ -2,6 +2,13 @@ import "dotenv/config";
 import { z } from "zod";
 
 /**
+ * An optional setting where an empty value counts as unset. Hosting dashboards
+ * often create a variable with a blank value; that must not crash the boot.
+ */
+const optional = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
+
+/**
  * Validated environment. Fails fast at boot if anything required is missing,
  * so we never run with a half-configured server.
  */
@@ -33,19 +40,19 @@ const envSchema = z.object({
   AUTH_MODE: z.enum(["clerk", "mock"]).default("mock"),
 
   // Clerk — required only when AUTH_MODE=clerk.
-  CLERK_SECRET_KEY: z.string().min(1).optional(),
+  CLERK_SECRET_KEY: optional(z.string().min(1)),
   // Optional: documents the Clerk instance; verification derives it from the
   // secret key, so it is not strictly required.
-  CLERK_ISSUER: z.string().url().optional(),
+  CLERK_ISSUER: optional(z.string().url()),
 
   // Discovery provider selection. "auto" uses OpenTripMap when a key is
   // present, otherwise the keyless mock provider.
   PLACES_PROVIDER: z.enum(["auto", "opentripmap", "mock"]).default("auto"),
-  OPENTRIPMAP_API_KEY: z.string().min(1).optional(),
+  OPENTRIPMAP_API_KEY: optional(z.string().min(1)),
 
   // Salt for the Log's daily country order. Without it the order follows a
   // public default, so anyone reading the source could work out the answers.
-  LOG_SEED: z.string().optional(),
+  LOG_SEED: optional(z.string()),
 }).superRefine((val, ctx) => {
   if (val.AUTH_MODE === "clerk" && !val.CLERK_SECRET_KEY) {
     ctx.addIssue({
