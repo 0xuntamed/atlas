@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { useApiCall } from "./use-api-call";
 import type {
+  TripStoryStateDTO,
   CreateTripInput,
   CreateTripDayInput,
   CreateTripPlaceInput,
@@ -75,6 +76,7 @@ export function useUpdateTrip(id: string) {
       void qc.invalidateQueries({ queryKey: ["passport"] });
       void qc.invalidateQueries({ queryKey: ["profile"] });
       void qc.invalidateQueries({ queryKey: ["map"] });
+      void qc.invalidateQueries({ queryKey: ["atlas"] });
     },
   });
 }
@@ -85,7 +87,10 @@ export function useDeleteTrip() {
   return useMutation({
     mutationFn: (id: string) =>
       call<void>(`/api/trips/${id}`, { method: "DELETE" }),
-    onSuccess: () => invalidateTrips(qc),
+    onSuccess: () => {
+      void invalidateTrips(qc);
+      void qc.invalidateQueries({ queryKey: ["atlas"] });
+    },
   });
 }
 
@@ -194,4 +199,43 @@ export function useDeleteExpense(tripId: string) {
       call<void>(`/api/expenses/${expenseId}`, { method: "DELETE" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.expenses(tripId) }),
   });
+}
+
+/* ── Stories ── */
+
+function useStoryMutation<V>(tripId: string, fn: (v: V) => Promise<unknown>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.trip(tripId) }),
+  });
+}
+
+/** Share a completed trip as a public story (or re-sign one that's shared). */
+export function usePublishStory(tripId: string) {
+  const call = useApi();
+  return useStoryMutation(tripId, (byline?: string | null) =>
+    call<TripStoryStateDTO>(`/api/trips/${tripId}/story`, {
+      method: "POST",
+      body: byline === undefined ? {} : { byline },
+    }),
+  );
+}
+
+export function useSignStory(tripId: string) {
+  const call = useApi();
+  return useStoryMutation(tripId, (byline: string | null) =>
+    call<TripStoryStateDTO>(`/api/trips/${tripId}/story`, {
+      method: "PATCH",
+      body: { byline },
+    }),
+  );
+}
+
+/** Take the story down; its link stops working. */
+export function useUnpublishStory(tripId: string) {
+  const call = useApi();
+  return useStoryMutation(tripId, () =>
+    call<void>(`/api/trips/${tripId}/story`, { method: "DELETE" }),
+  );
 }

@@ -8,6 +8,12 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Absolute base for link-preview images. Render sets RENDER_EXTERNAL_URL.
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      process.env.RENDER_EXTERNAL_URL ??
+      "http://localhost:3000",
+  ),
   title: "ATLAS — Your personal map of the world",
   description:
     "Plan journeys, collect places, and preserve everywhere you've been.",

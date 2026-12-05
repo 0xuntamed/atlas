@@ -10,7 +10,9 @@ import { motion } from "framer-motion";
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   // The landing choreographs its own entrance; fading it twice looks like a flash.
-  if (usePathname() === "/") return <>{children}</>;
+  // Shared stories must read at once, even before scripts load on a slow phone.
+  const pathname = usePathname();
+  if (pathname === "/" || pathname.startsWith("/s/")) return <>{children}</>;
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}

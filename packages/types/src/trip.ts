@@ -50,6 +50,15 @@ export interface TripDTO {
   endDate: string | null;
   status: z.infer<typeof tripStatusSchema>;
   coverImage: string | null;
+  /** Set while the trip is shared as a public story. */
+  story: TripStoryStateDTO | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** The owner's view of a trip's story: where it lives and how it's signed. */
+export interface TripStoryStateDTO {
+  slug: string;
+  publishedAt: string;
+  byline: string | null;
 }

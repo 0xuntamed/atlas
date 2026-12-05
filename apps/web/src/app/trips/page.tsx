@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useDeleteTrip, useTrips } from "@/lib/hooks";
 import type { TripDTO } from "@/lib/types";
+import { TripsTabs } from "@/components/app-shell/trips-tabs";
 import {
   ButtonLink,
   EmptyState,
@@ -36,7 +37,7 @@ export default function TripsPage() {
   return (
     <section className="space-y-8">
       <PageHeader
-        corner="Sheet 01 · Trips"
+        corner="Sheet 02 · Trips"
         title="Trips"
         marginalia={
           trips
@@ -49,6 +50,8 @@ export default function TripsPage() {
           </ButtonLink>
         }
       />
+
+      <TripsTabs />
 
       {isLoading && <Note>Opening the log…</Note>}
 

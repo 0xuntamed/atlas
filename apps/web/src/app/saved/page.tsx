@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useDeleteSavedPlace, useSavedPlaces } from "@/lib/discovery-hooks";
+import { TripsTabs } from "@/components/app-shell/trips-tabs";
 import {
   ButtonLink,
   EmptyState,
@@ -21,6 +22,7 @@ export default function SavedPage() {
   return (
     <section className="space-y-8">
       <PageHeader
+        corner="Sheet 02 · Saved places"
         title="Saved places"
         marginalia={
           places && places.length > 0
@@ -28,6 +30,8 @@ export default function SavedPage() {
             : "Places you mean to see"
         }
       />
+
+      <TripsTabs />
 
       {isLoading && <Note>Gathering your places…</Note>}
       {isError && <Note tone="error">Couldn&apos;t load saved places.</Note>}

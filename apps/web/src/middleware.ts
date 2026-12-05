@@ -5,6 +5,7 @@ import { AUTH_MODE } from "./lib/auth-mode";
 const isPublicRoute = createRouteMatcher([
   "/",
   "/log", // the daily puzzle is the front door: playable before signing in
+  "/s/(.*)", // shared trip stories (and their link-preview images)
   "/sign-in(.*)",
   "/sign-up(.*)",
 ]);

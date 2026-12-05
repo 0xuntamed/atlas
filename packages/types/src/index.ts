@@ -12,3 +12,5 @@ export * from "./saved-place";
 export * from "./map";
 export * from "./profile";
 export * from "./log";
+export * from "./atlas";
+export * from "./story";

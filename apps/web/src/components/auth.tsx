@@ -5,6 +5,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ClerkProvider, SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { isMockAuth } from "@/lib/auth-mode";
+import { Stamp } from "@/components/ui/icons";
 
 /**
  * Clerk's screens dressed as journal pages: ink on parchment, a brass focus,
@@ -55,14 +56,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
  */
 export function HeaderAuth({ onChart = false }: { onChart?: boolean }) {
   if (isMockAuth) {
+    // The profile lives under your name; in mock mode the name is "dev".
     return (
-      <span
-        title="Mock auth — shared dev user"
+      <Link
+        href="/profile"
+        title="Your profile (mock auth — shared dev user)"
         className={clsx(
-          "inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[0.62rem] uppercase tracking-label",
+          "inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[0.62rem] uppercase tracking-label transition",
           onChart
-            ? "border-graticule/30 text-parchment/70"
-            : "border-ink/20 text-ink/70",
+            ? "border-graticule/30 text-parchment/70 hover:text-parchment"
+            : "border-ink/20 text-ink/70 hover:border-brass-ink hover:text-brass-ink",
         )}
       >
         <span
@@ -73,13 +76,21 @@ export function HeaderAuth({ onChart = false }: { onChart?: boolean }) {
           )}
         />
         dev
-      </span>
+      </Link>
     );
   }
   return (
     <>
       <SignedIn>
-        <UserButton />
+        <UserButton>
+          <UserButton.MenuItems>
+            <UserButton.Link
+              label="Your profile"
+              labelIcon={<Stamp size={14} />}
+              href="/profile"
+            />
+          </UserButton.MenuItems>
+        </UserButton>
       </SignedIn>
       <SignedOut>
         <Link

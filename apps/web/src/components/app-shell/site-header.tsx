@@ -7,13 +7,11 @@ import { Compass } from "@/components/ui/icons";
 import { HeaderAuth } from "@/components/auth";
 
 const NAV = [
-  { href: "/log", label: "Log" },
-  { href: "/world", label: "World" },
-  { href: "/countries", label: "Explore" },
-  { href: "/trips", label: "Trips" },
-  { href: "/saved", label: "Saved" },
-  { href: "/passport", label: "Passport" },
-  { href: "/profile", label: "Profile" },
+  { href: "/log", label: "Log", also: [] as string[] },
+  { href: "/atlas", label: "Atlas", also: [] },
+  // Saved places are a tab inside Trips.
+  { href: "/trips", label: "Trips", also: ["/saved"] },
+  { href: "/passport", label: "Passport", also: [] },
 ];
 
 /**
@@ -34,7 +32,7 @@ export function SiteHeader() {
           : "border-brass/50 bg-parchment/85 text-ink backdrop-blur-[2px]",
       )}
     >
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-6 px-5 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6">
         <Link
           href="/"
           className={clsx(
@@ -46,23 +44,25 @@ export function SiteHeader() {
             size={18}
             className={onChart ? "text-brass-bright" : "text-brass-ink"}
           />
-          ATLAS
+          {/* On a phone the compass alone leaves room for all four tabs. */}
+          <span className="sr-only sm:not-sr-only">ATLAS</span>
         </Link>
 
         <nav
           aria-label="Primary"
-          className="-mx-1 flex min-w-0 items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,#000_0,#000_calc(100%-2.5rem),transparent)] sm:[mask-image:none]"
+          className="-mx-1 flex min-w-0 items-center gap-0 overflow-x-auto px-1 [scrollbar-width:none] sm:gap-1 [&::-webkit-scrollbar]:hidden"
         >
           {NAV.map((item) => {
-            const active =
-              pathname === item.href || pathname.startsWith(item.href + "/");
+            const active = [item.href, ...item.also].some(
+              (h) => pathname === h || pathname.startsWith(h + "/"),
+            );
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={clsx(
-                  "relative shrink-0 px-2.5 py-2 font-mono text-[0.68rem] font-medium uppercase tracking-label transition",
+                  "relative shrink-0 px-2 py-2 font-mono text-[0.68rem] font-medium uppercase tracking-label transition sm:px-2.5",
                   onChart
                     ? active
                       ? "text-brass-bright"
@@ -76,7 +76,7 @@ export function SiteHeader() {
                 <span
                   aria-hidden
                   className={clsx(
-                    "absolute inset-x-2.5 -bottom-[13px] h-px transition-opacity",
+                    "absolute inset-x-2 -bottom-[13px] h-px transition-opacity sm:inset-x-2.5",
                     onChart ? "bg-brass-bright" : "bg-brass-ink",
                     active ? "opacity-100" : "opacity-0",
                   )}
@@ -84,7 +84,7 @@ export function SiteHeader() {
               </Link>
             );
           })}
-          <span className="ml-2 shrink-0">
+          <span className="ml-1 shrink-0 sm:ml-2">
             <HeaderAuth onChart={onChart} />
           </span>
         </nav>

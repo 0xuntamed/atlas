@@ -34,6 +34,7 @@ import type {
 import { formatCoordinates, pointsToArcs, tripToPoints } from "@/lib/geo";
 import { PassportStamp } from "@/components/passport-stamp";
 import { ExpensesPanel } from "@/components/trip/expenses-panel";
+import { StoryControl } from "@/components/trip/story-control";
 import { TripStatusMark, TRIP_STATUS_LABEL } from "@/components/trip/status-mark";
 import {
   Button,
@@ -163,6 +164,8 @@ function TripDetail() {
           )
         }
       />
+
+      {isCompleted && <StoryControl tripId={tripId} story={trip.story} />}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <ViewTabs view={view} onChange={setView} />

@@ -18,6 +18,8 @@ import { mapRoutes } from "./modules/map/map.routes";
 import { passportRoutes } from "./modules/passport/passport.routes";
 import { profileRoutes } from "./modules/profile/profile.routes";
 import { logRoutes } from "./modules/log/log.routes";
+import { atlasRoutes } from "./modules/atlas/atlas.routes";
+import { storyRoutes } from "./modules/stories/story.routes";
 
 /**
  * Builds the Fastify app with all plugins and routes wired, but does not start
@@ -85,6 +87,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   // Public
   await app.register(healthRoutes);
   await app.register(logRoutes, { prefix: "/api/log" });
+  // Stories: reading one is public; sharing one is checked per route.
+  await app.register(storyRoutes, { prefix: "/api" });
 
   // Domain (each guarded by auth inside its own module)
   await app.register(tripRoutes, { prefix: "/api/trips" });
@@ -95,6 +99,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(mapRoutes, { prefix: "/api/map" });
   await app.register(passportRoutes, { prefix: "/api/passport" });
   await app.register(profileRoutes, { prefix: "/api/profile" });
+  await app.register(atlasRoutes, { prefix: "/api/atlas" });
 
   // Discovery (external world data; degrades independently)
   await app.register(countryRoutes, { prefix: "/api/countries" });

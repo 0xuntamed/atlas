@@ -162,7 +162,7 @@ export default function HomePage() {
               </svg>
             </Link>
             <Link
-              href="/world"
+              href="/atlas"
               className="text-xs font-medium uppercase tracking-[0.2em] text-parchment/70 underline decoration-[#d8b25a]/40 underline-offset-[6px] transition hover:text-parchment"
               style={{ fontFamily: "var(--font-mono)" }}
             >

@@ -20,6 +20,14 @@ enum TripStatus {
   CANCELLED
 }
 
+enum ChapterKind {
+  BORN
+  HOME
+  STUDY
+  WORK
+  PEOPLE
+}
+
 enum ExpenseCategory {
   FLIGHT
   HOTEL
@@ -44,6 +52,7 @@ model User {
   savedPlaces      SavedPlace[]
   visitedCountries VisitedCountry[]
   logResults       LogResult[]
+  chapters         Chapter[]
 }
 
 model Trip {
@@ -55,6 +64,12 @@ model Trip {
   endDate     DateTime?
   status      TripStatus @default(DRAFT)
   coverImage  String?
+  // Shared as a public story at /s/{storySlug}. A new slug each time it's
+  // published, so turning it off kills the old link for good.
+  storySlug        String?   @unique
+  storyPublishedAt DateTime?
+  // The name signed at the end of the story; null keeps it anonymous.
+  storyByline      String?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
@@ -157,5 +172,28 @@ model LogResult {
 
   // One result per puzzle per player; the first one recorded stands.
   @@unique([userId, no])
+  @@index([userId])
+}
+
+// A chapter of a life on the Atlas: a place and a stretch of time. Month is
+// optional (null = just the year); no end year means it's still going.
+model Chapter {
+  id          String      @id @default(cuid())
+  userId      String
+  kind        ChapterKind
+  place       String
+  countryCode String // ISO 3166-1 alpha-2
+  latitude    Float
+  longitude   Float
+  startYear   Int
+  startMonth  Int?
+  endYear     Int?
+  endMonth    Int?
+  note        String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }

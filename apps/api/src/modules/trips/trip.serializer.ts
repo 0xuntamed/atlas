@@ -22,6 +22,14 @@ export function serializeTrip(t: Trip): TripDTO {
     endDate: iso(t.endDate),
     status: t.status,
     coverImage: t.coverImage,
+    story:
+      t.storySlug && t.storyPublishedAt
+        ? {
+            slug: t.storySlug,
+            publishedAt: t.storyPublishedAt.toISOString(),
+            byline: t.storyByline,
+          }
+        : null,
     createdAt: t.createdAt.toISOString(),
     updatedAt: t.updatedAt.toISOString(),
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { useProfileStats } from "@/lib/discovery-hooks";
 import { CountUp } from "@/components/count-up";
@@ -79,11 +80,27 @@ export default function ProfilePage() {
             delay={0.2}
           />
           <TallyRow label="Upcoming" value={stats.upcomingTrips} delay={0.25} />
+          <TallyRow
+            label="Countries called home"
+            value={stats.countriesCalledHome}
+            delay={0.3}
+          />
+          {stats.yearsAbroad == null ? (
+            <TallyRow label="Years abroad" text="—" delay={0.35} />
+          ) : (
+            <TallyRow
+              label="Years abroad"
+              // Counted in tenths so the count-up lands on one decimal.
+              value={Math.round(stats.yearsAbroad * 10)}
+              format={(n) => (n % 10 === 0 ? String(n / 10) : (n / 10).toFixed(1))}
+              delay={0.35}
+            />
+          )}
           {stats.mostVisitedCountry && (
             <TallyRow
               label="Most visited"
               text={stats.mostVisitedCountry.name}
-              delay={0.3}
+              delay={0.4}
             />
           )}
         </dl>
@@ -91,6 +108,15 @@ export default function ProfilePage() {
 
       {stats.tripsCompleted === 0 && (
         <Note>Complete a trip to start filling in your world.</Note>
+      )}
+      {stats.yearsAbroad == null && (
+        <Note>
+          Years abroad starts counting once{" "}
+          <Link href="/atlas" className="underline hover:text-brass-ink">
+            your Atlas
+          </Link>{" "}
+          knows where you were born.
+        </Note>
       )}
     </section>
   );

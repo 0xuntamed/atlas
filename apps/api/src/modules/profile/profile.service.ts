@@ -3,12 +3,13 @@ import { prisma } from "../../db/prisma";
 import { haversineKm } from "../../lib/geo-distance";
 import { countryProvider } from "../../providers/countries/country.provider";
 import { visitedCountryRepository } from "../visited-countries/visited-country.repository";
+import { lifeStats } from "../atlas/atlas.stats";
 
 const PLANNED_STATUSES = ["PLANNED", "ACTIVE"] as const;
 
 export const profileService = {
   async stats(userId: string): Promise<ProfileStatsDTO> {
-    const [visited, tripsCompleted, upcomingTrips, completedTrips] =
+    const [visited, tripsCompleted, upcomingTrips, completedTrips, chapters] =
       await Promise.all([
         visitedCountryRepository.listByUser(userId),
         prisma.trip.count({ where: { userId, status: "COMPLETED" } }),
@@ -24,6 +25,7 @@ export const profileService = {
             },
           },
         }),
+        prisma.chapter.findMany({ where: { userId } }),
       ]);
 
     // Distinct cities (by place name) and total route distance across completed
@@ -68,6 +70,7 @@ export const profileService = {
       tripsCompleted,
       upcomingTrips,
       distanceKm: Math.round(distanceKm),
+      ...lifeStats(chapters),
       mostVisitedCountry,
     };
   },
