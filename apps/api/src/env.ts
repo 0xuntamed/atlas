@@ -42,6 +42,10 @@ const envSchema = z.object({
   // present, otherwise the keyless mock provider.
   PLACES_PROVIDER: z.enum(["auto", "opentripmap", "mock"]).default("auto"),
   OPENTRIPMAP_API_KEY: z.string().min(1).optional(),
+
+  // Salt for the Log's daily country order. Without it the order follows a
+  // public default, so anyone reading the source could work out the answers.
+  LOG_SEED: z.string().optional(),
 }).superRefine((val, ctx) => {
   if (val.AUTH_MODE === "clerk" && !val.CLERK_SECRET_KEY) {
     ctx.addIssue({

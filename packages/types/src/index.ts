@@ -11,3 +11,4 @@ export * from "./weather";
 export * from "./saved-place";
 export * from "./map";
 export * from "./profile";
+export * from "./log";

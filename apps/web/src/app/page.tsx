@@ -142,12 +142,12 @@ export default function HomePage() {
             className="mt-9 flex flex-wrap items-center gap-4"
           >
             <Link
-              href="/world"
+              href="/log"
               className="group relative inline-flex items-center gap-3 bg-[#d8b25a] px-8 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#081521] transition hover:bg-[#e6c976]"
               style={{ fontFamily: "var(--font-mono)" }}
             >
               <CornerTicks />
-              Build your ATLAS
+              Chart today&apos;s country
               <svg
                 aria-hidden
                 viewBox="0 0 24 24"
@@ -162,11 +162,11 @@ export default function HomePage() {
               </svg>
             </Link>
             <Link
-              href="/trips"
+              href="/world"
               className="text-xs font-medium uppercase tracking-[0.2em] text-parchment/70 underline decoration-[#d8b25a]/40 underline-offset-[6px] transition hover:text-parchment"
               style={{ fontFamily: "var(--font-mono)" }}
             >
-              My trips
+              Build your atlas
             </Link>
           </motion.div>
 

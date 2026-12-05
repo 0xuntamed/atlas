@@ -4,6 +4,7 @@ import { AUTH_MODE } from "./lib/auth-mode";
 // Public routes; everything else requires a signed-in user (Clerk mode only).
 const isPublicRoute = createRouteMatcher([
   "/",
+  "/log", // the daily puzzle is the front door: playable before signing in
   "/sign-in(.*)",
   "/sign-up(.*)",
 ]);

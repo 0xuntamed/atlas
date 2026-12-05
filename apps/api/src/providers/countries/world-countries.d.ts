@@ -13,6 +13,12 @@ declare module "world-countries" {
     flag?: string;
     currencies?: Record<string, { name: string; symbol?: string }>;
     languages?: Record<string, string>;
+    cca3?: string;
+    unMember?: boolean;
+    landlocked?: boolean;
+    borders?: string[];
+    area?: number;
+    demonyms?: Record<string, { f: string; m: string }>;
   }
   const countries: WorldCountry[];
   export default countries;

@@ -54,6 +54,8 @@ services:
         value: mock # no Clerk yet — every visitor shares one dev user
       - key: PLACES_PROVIDER
         value: auto # add OPENTRIPMAP_API_KEY in the dashboard for real places
+      - key: LOG_SEED
+        generateValue: true # private order for the Log's daily countries; never change it after launch
 
   - type: web
     name: atlas-0xuntamed-web

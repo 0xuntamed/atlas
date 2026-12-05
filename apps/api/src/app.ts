@@ -17,6 +17,7 @@ import { savedPlaceRoutes } from "./modules/saved-places/saved-place.routes";
 import { mapRoutes } from "./modules/map/map.routes";
 import { passportRoutes } from "./modules/passport/passport.routes";
 import { profileRoutes } from "./modules/profile/profile.routes";
+import { logRoutes } from "./modules/log/log.routes";
 
 /**
  * Builds the Fastify app with all plugins and routes wired, but does not start
@@ -83,6 +84,7 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   // Public
   await app.register(healthRoutes);
+  await app.register(logRoutes, { prefix: "/api/log" });
 
   // Domain (each guarded by auth inside its own module)
   await app.register(tripRoutes, { prefix: "/api/trips" });

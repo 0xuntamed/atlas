@@ -7,6 +7,7 @@ import { Compass } from "@/components/ui/icons";
 import { HeaderAuth } from "@/components/auth";
 
 const NAV = [
+  { href: "/log", label: "Log" },
   { href: "/world", label: "World" },
   { href: "/countries", label: "Explore" },
   { href: "/trips", label: "Trips" },

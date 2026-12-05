@@ -19,6 +19,9 @@ export function PassportStamp({
   stamp,
   index = 0,
   size = "md",
+  label = "Entry",
+  tone = "entry",
+  footnote,
 }: {
   stamp: Pick<
     PassportStampDTO,
@@ -26,6 +29,12 @@ export function PassportStamp({
   >;
   index?: number;
   size?: "md" | "lg";
+  /** The word across the top of the stamp. */
+  label?: string;
+  /** "entry" for trips (visited green), "charted" for the Log (brass). */
+  tone?: "entry" | "charted";
+  /** Replaces the visit count line, e.g. "3 clues". */
+  footnote?: string;
 }) {
   const date = stamp.firstVisitedAt ? new Date(stamp.firstVisitedAt) : null;
   const dateLabel = date
@@ -52,9 +61,12 @@ export function PassportStamp({
       }}
       className={clsx(
         "relative grid place-items-center border-[3px] border-double text-center mix-blend-multiply",
-        big
-          ? "h-56 w-56 border-[#8a5a3c] text-[#8a5a3c]"
-          : "h-40 w-40 border-emerald-800/75 text-emerald-900/85",
+        big ? "h-56 w-56" : "h-40 w-40",
+        tone === "charted"
+          ? "border-brass-ink/80 text-brass-ink"
+          : big
+            ? "border-[#8a5a3c] text-[#8a5a3c]"
+            : "border-emerald-800/75 text-emerald-900/85",
       )}
     >
       {/* faint circular postmark */}
@@ -66,7 +78,7 @@ export function PassportStamp({
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-2.5 -translate-x-1/2 font-mono text-[0.62rem] uppercase tracking-[0.3em] opacity-70"
       >
-        Entry
+        {label}
       </span>
       <div className="px-3">
         <div
@@ -88,10 +100,16 @@ export function PassportStamp({
         <div className="mt-1 font-mono text-[0.62rem] tracking-[0.2em] opacity-85">
           {dateLabel}
         </div>
-        {stamp.visitCount > 1 && (
-          <div className="mt-0.5 font-mono text-[0.62rem] tracking-[0.15em] opacity-75">
-            ×{stamp.visitCount}
+        {footnote ? (
+          <div className="mt-0.5 font-mono text-[0.62rem] uppercase tracking-[0.15em] opacity-75">
+            {footnote}
           </div>
+        ) : (
+          stamp.visitCount > 1 && (
+            <div className="mt-0.5 font-mono text-[0.62rem] tracking-[0.15em] opacity-75">
+              ×{stamp.visitCount}
+            </div>
+          )
         )}
       </div>
     </motion.div>
